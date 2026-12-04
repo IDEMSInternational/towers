@@ -4,9 +4,11 @@ import { TowersMove } from './moves';
 import { EASY, TowersParams } from './params';
 import { TowersState } from './state';
 
-/** Guidance on the board: a square to tap, with an optional note. */
+/** Guidance on the board: a square to tap, the clue the step is about, and an optional note. */
 export interface TowersHint {
   square: Point;
+  /** The clue the step talks about (an index into the clues), outlined on the board. */
+  clue?: number;
   note?: string;
   /**
    * A height to pick under the board first, if it isn't picked yet: the
@@ -19,25 +21,30 @@ export interface TowersHint {
 export const TUTORIAL_START_HEIGHT = 4;
 
 /**
- * The tutorial puzzle, 4×4 (· empty), with every clue. Most heights are
- * given, so that after the guided steps only three squares are left, each
- * the one height its row or column still lacks.
+ * The tutorial puzzle, 4×4 (· empty), with every clue. After the guided
+ * steps, eight squares are left, and rows and columns alone fill only one
+ * of them: the rest need the clues, using the two ideas just taught (the
+ * 4 stands next to a clue of 1; a clue of 4 sees 1, 2, 3, 4).
  *
- *          4 3 2 1
- *       4  · · 3 4  1      step 2: the 4 on the left sees all four: 1 first
- *       3  2 · 4 1  2      step 3: the row lacks a 3
- *       2  3 4 · ·  2
- *       1  · 1 2 3  2      step 1: the 1 on the left sees one tower: 4
- *          1 2 2 2
+ *          2 3 1 2
+ *       2  2 · · 3  2
+ *       1  · · 2 ·  4      step 1: next to the 1 on the left, the 4
+ *       2  · · 3 ·  3      step 2: next to the 4 on the right, the 1
+ *       2  3 · · ·  1      step 3: the first column lacks a 1
+ *          2 2 3 1
+ *
+ * Solution: 2143 / 4321 / 1432 / 3214.
  */
-const DESCRIPTION = '4/3/2/1/1/2/2/2/4/3/2/1/1/2/2/2,b3_4_2a4_1_3_4c1_2_3';
+const DESCRIPTION = '2/3/1/2/2/2/3/1/2/1/2/2/2/4/3/1,2b3b2c3a3c';
 
-/** Next to a clue of 1: the tallest tower, 4. */
-const BESIDE_ONE: Point = { x: 0, y: 3 };
-/** Next to a clue of 4: the shortest, 1 (the towers rise 1, 2, 3, 4). */
-const BESIDE_FOUR: Point = { x: 0, y: 0 };
-/** The height its row lacks: 3. */
-const ROW_LACKS: Point = { x: 1, y: 1 };
+/** The clue of 1 left of the second row, and the square next to it: 4. */
+const CLUE_ONE = 9;
+const BESIDE_ONE: Point = { x: 0, y: 1 };
+/** The clue of 4 right of the second row, and the square next to it: 1. */
+const CLUE_FOUR = 13;
+const BESIDE_FOUR: Point = { x: 3, y: 1 };
+/** The square the first column lacks: 1. */
+const COLUMN_LACKS: Point = { x: 0, y: 2 };
 
 const heightAt = (state: TowersState, p: Point) => state.cells[p.y * state.w + p.x];
 const sets = (move: TowersMove, at: Point, value: number) =>
@@ -45,8 +52,8 @@ const sets = (move: TowersMove, at: Point, value: number) =>
 
 /**
  * Teaches by doing, one action per step: a clue of 1 (the tallest tower
- * next to it), a clue as big as the grid (the towers rise one by one),
- * a row lacking one height, then finishing the puzzle alone.
+ * next to it), a clue of 4 (the towers rise 1, 2, 3, 4), a column lacking
+ * one height, then finishing the puzzle alone with the clues.
  */
 export const towersTutorial: Tutorial<TowersParams, TowersState, TowersMove, TowersHint> = {
   params: { w: 4, difficulty: EASY },
@@ -54,31 +61,31 @@ export const towersTutorial: Tutorial<TowersParams, TowersState, TowersMove, Tow
   steps: [
     {
       text:
-        'Fill the grid with towers of heights 1 to 4, each height once in every row and ' +
-        'column. A clue counts the towers seen from there: taller ones hide those behind. ' +
-        'This 1 sees one tower, so the tallest stands next to it: tap the square to give it 4.',
-      hint: { square: BESIDE_ONE },
+        'Fill every row and column with the heights 1 to 4, once each. A clue counts the ' +
+        'towers you can see from it: taller towers hide shorter ones. This clue sees just ' +
+        'one, so the 4 is next to it: tap the square.',
+      hint: { square: BESIDE_ONE, clue: CLUE_ONE },
       expect: (move) => sets(move, BESIDE_ONE, 4),
       done: (state) => heightAt(state, BESIDE_ONE) === 4,
     },
     {
       text:
-        'This 4 sees all four towers, so they rise 1, 2, 3, 4 from it. Pick 1 below the ' +
-        'board, then tap the first square.',
-      hint: { square: BESIDE_FOUR, pick: 1 },
+        'This clue sees all 4 towers, so they rise 1, 2, 3, 4 from it. Pick 1, then tap the ' +
+        'square next to the clue.',
+      hint: { square: BESIDE_FOUR, clue: CLUE_FOUR, pick: 1 },
       expect: (move) => sets(move, BESIDE_FOUR, 1),
       done: (state) => heightAt(state, BESIDE_FOUR) === 1,
     },
     {
-      text: 'This row has 2, 4 and 1, so it lacks a 3. Pick 3, then tap the empty square.',
-      hint: { square: ROW_LACKS, pick: 3 },
-      expect: (move) => sets(move, ROW_LACKS, 3),
-      done: (state) => heightAt(state, ROW_LACKS) === 3,
+      text: 'This column has 2, 4 and 3, so it lacks a 1: tap the empty square.',
+      hint: { square: COLUMN_LACKS, pick: 1 },
+      expect: (move) => sets(move, COLUMN_LACKS, 1),
+      done: (state) => heightAt(state, COLUMN_LACKS) === 1,
     },
     {
       text:
-        'Now finish the puzzle yourself. Each empty square is the one height its row or ' +
-        'column lacks.',
+        'Now finish the puzzle. Use the clues: a 4 stands next to every 1, and the 4 sees ' +
+        '1, 2, 3, 4.',
       done: (state) => state.completed,
     },
   ],
