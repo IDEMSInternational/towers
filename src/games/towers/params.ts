@@ -34,10 +34,19 @@ export function defaultParams(): TowersParams {
 }
 
 export function presets(): Preset<TowersParams>[] {
-  return [4, 5, 6, 7].map((n) => ({
+  return [4, 5, 6, 7, 8, 9].map((n) => ({
     name: `${n}×${n}`,
     params: { w: n, difficulty: EASY },
   }));
+}
+
+/**
+ * Whether a puzzle takes long to make: above Easy, 8×8 takes around a
+ * second and 9×9 several on a PC (the original is just as slow there), so
+ * the app shows a spinner first.
+ */
+export function slowToGenerate(params: TowersParams): boolean {
+  return params.w >= 8 && params.difficulty > EASY;
 }
 
 export function customFields(params: TowersParams): CustomField[] {
