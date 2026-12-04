@@ -36,9 +36,12 @@ describe('Towers tutorial', () => {
     expect(set(0, 1, 4)).toBe('step-done');
     expect(run.next()).toBe(true);
 
-    // 2: pick 1 (the board points at it in the palette), then tap next to the clue of 4.
+    // 2: the clue of 4: pick 1 (the board points at it) and tap next to the clue, then the 3.
     expect(run.hint).toEqual({ square: { x: 3, y: 1 }, clue: 13, pick: 1 });
-    expect(set(3, 1, 1)).toBe('step-done');
+    expect(set(1, 1, 1)).toBe('refused');
+    expect(set(3, 1, 1)).toBe('applied');
+    expect(run.hint).toEqual({ square: { x: 1, y: 1 }, clue: 13, pick: 3 });
+    expect(set(1, 1, 3)).toBe('step-done');
     expect(run.next()).toBe(true);
 
     // 3: the first column lacks a 1 (1 is still picked).
@@ -46,9 +49,9 @@ describe('Towers tutorial', () => {
     expect(set(0, 2, 1)).toBe('step-done');
     expect(run.next()).toBe(true);
 
-    // 4: finish freely: eight squares are left.
+    // 4: finish freely: seven squares are left.
     expect(run.hint).toBeUndefined();
-    expect(run.state.cells.filter((c) => c === 0).length).toBe(8);
+    expect(run.state.cells.filter((c) => c === 0).length).toBe(7);
     let result = '';
     for (let i = 0; i < 16; i++) {
       if (run.state.cells[i] === 0) result = set(i % 4, Math.floor(i / 4), Number(SOLUTION[i]));
@@ -62,11 +65,12 @@ describe('Towers tutorial', () => {
     for (const [x, y, value] of [
       [0, 1, 4],
       [3, 1, 1],
+      [1, 1, 3],
       [0, 2, 1],
     ]) {
-      run.move({ kind: 'set', at: { x, y }, value });
-      run.next();
+      if (run.move({ kind: 'set', at: { x, y }, value }) === 'step-done') run.next();
     }
+    expect(run.state.cells.filter((c) => c === 0).length).toBe(7);
     const left = run.state.cells;
     // Without clues, rows and columns get stuck...
     expect(solve(4, new Int32Array(16), left.slice(), EASY)).toBe(LATIN_UNFINISHED);
