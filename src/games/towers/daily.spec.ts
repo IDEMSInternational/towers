@@ -14,16 +14,12 @@ describe('Towers daily puzzles', () => {
     ['2026-12-10', 2, '7dx:3///3/4//3///2//2/3///5/3/2///3///3////3,b5x4i1_3h2a'], // Thursday, Hard
     ['2026-12-13', 0, '6de:3/4/4/2/2/1/1/2/2/4/2/4/3/3/3/3/2/1/1/2/2/3/4/4,c3l1_2n5c'], // Sunday, Easy
     ['2026-12-13', 1, '7dh:4/4/3//1////2//1/3/3/2//5////////2/3/2/3/,zb3g4i1b'], // Sunday, Medium
-    ['2026-12-13', 2, '8dx:////2//4///3/2/3//2//2/4///3/4/1//4////4/2/5/2/,f3h4a1e3c2p3e1i1c'], // Sunday, Hard (an 8×8 Hard puzzle takes a few seconds)
-  ])(
-    '%s at level %i is always %s',
-    (date, level, expected) => {
-      const puzzle = dailyPuzzle('towers', towersGame.daily!, date, level)!;
-      const session = new GameSession(towersGame, puzzle.params, puzzle.seed);
-      expect(`${towersGame.encodeParams(session.params)}:${session.description}`).toBe(expected);
-    },
-    60_000,
-  );
+    ['2026-12-13', 2, '7dx:///4/3////5/3//2///3//2/2/2//4/3////2/3/,g5k3e2r3d'], // Sunday, Hard
+  ])('%s at level %i is always %s', (date, level, expected) => {
+    const puzzle = dailyPuzzle('towers', towersGame.daily!, date, level)!;
+    const session = new GameSession(towersGame, puzzle.params, puzzle.seed);
+    expect(`${towersGame.encodeParams(session.params)}:${session.description}`).toBe(expected);
+  });
 
   it('numbers the puzzles from the first day, Friday 4 December 2026', () => {
     expect(dailyPuzzle('towers', towersGame.daily!, '2026-12-04', 0)?.number).toBe(1);

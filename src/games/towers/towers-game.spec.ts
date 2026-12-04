@@ -61,8 +61,8 @@ describe('Towers params', () => {
     expect(validateParams(customParams({ w: 9 }))).toBeNull();
   });
 
-  it('offers every size in the menu, and finds 8×8 and 9×9 above Easy slow to make', () => {
-    expect(presets().map((p) => p.name)).toEqual(['4×4', '5×5', '6×6', '7×7', '8×8', '9×9']);
+  it('offers 4×4 to 7×7 in the menu, and finds 8×8 and 9×9 above Easy slow to make', () => {
+    expect(presets().map((p) => p.name)).toEqual(['4×4', '5×5', '6×6', '7×7']);
     expect(slowToGenerate({ w: 9, difficulty: EASY })).toBe(false);
     expect(slowToGenerate({ w: 7, difficulty: HARD })).toBe(false);
     expect(slowToGenerate({ w: 8, difficulty: MEDIUM })).toBe(true);
