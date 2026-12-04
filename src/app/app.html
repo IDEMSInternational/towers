@@ -1,0 +1,46 @@
+<!-- Laid out for a 393 x 852 screen, scaled to fit this one (see PuzzleStage). -->
+<puzzle-stage>
+  <puzzle-splash />
+  <puzzle-notice [game]="game" />
+
+  @let s = screens;
+  @if (s.tutorial(); as t) {
+    <puzzle-tutorial [controls]="t" (skip)="s.endTutorial()">
+      <towers-board
+        [state]="t.state()"
+        [hint]="t.hint()"
+        [(height)]="tutorialHeight"
+        (move)="t.move($event)"
+      />
+    </puzzle-tutorial>
+  } @else if (s.play(); as play) {
+    <puzzle-shell [controls]="play" (back)="s.goHome()" (help)="s.startTutorial()">
+      <towers-board
+        [state]="play.state()"
+        [thinking]="thinking()"
+        [showMistakes]="play.showMistakes()"
+        [(height)]="height"
+        (move)="play.move($event)"
+      />
+
+      <div puzzleTools class="thinking">
+        <puzzle-switch
+          [(checked)]="thinking"
+          description="Taps pencil in small marks, to try out an idea"
+        >
+          Thinking
+        </puzzle-switch>
+        @if (thinking() || hasThoughts()) {
+          <button type="button" (click)="resolveThoughts(true)" [disabled]="!hasThoughts()">
+            Keep
+          </button>
+          <button type="button" (click)="resolveThoughts(false)" [disabled]="!hasThoughts()">
+            Discard
+          </button>
+        }
+      </div>
+    </puzzle-shell>
+  } @else {
+    <puzzle-home [controls]="s" />
+  }
+</puzzle-stage>

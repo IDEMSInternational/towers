@@ -1,0 +1,78 @@
+@let s = state();
+@let v = view();
+
+<svg
+  class="board-svg"
+  #svg
+  role="img"
+  [attr.aria-label]="'Towers puzzle, ' + s.w + ' by ' + s.w"
+  [attr.viewBox]="viewBox()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="cancelTouch()"
+  (contextmenu)="$event.preventDefault()"
+>
+  <rect class="board-paper" x="0" y="0" [attr.width]="s.w" [attr.height]="s.w" rx="0.2" />
+
+  @for (l of gridLines(); track $index) {
+    <line class="board-grid" [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" />
+  }
+
+  @for (q of v.squares; track $index) {
+    @if (q.height) {
+      <text
+        class="height"
+        [class.given]="q.given"
+        [class.repeated]="q.repeated"
+        [attr.x]="q.x + 0.5"
+        [attr.y]="q.y + 0.54"
+      >
+        {{ q.height }}
+      </text>
+    }
+    @for (m of q.marks; track m.n) {
+      <text class="mark" [attr.x]="q.x + m.x" [attr.y]="q.y + m.y">{{ m.n }}</text>
+    }
+  }
+
+  <!-- The clues, one square outside the grid: how many towers are seen from there. -->
+  @for (c of v.clues; track $index) {
+    <text class="clue" [class.broken]="c.broken" [attr.x]="c.x + 0.5" [attr.y]="c.y + 0.54">
+      {{ c.clue }}
+    </text>
+  }
+
+  <!-- The height a tap gives, picked under the grid (laid out from the clues' corner). -->
+  <g transform="translate(-1 -1)">
+    <g
+      boardPalette
+      [board]="framed()"
+      [choices]="pickable()"
+      [(picked)]="height"
+      [hint]="hintView()?.pick ?? null"
+    >
+      <ng-template let-choice>
+        <svg:text class="choice-height" x="0.5" y="0.54">{{ choice.value }}</svg:text>
+      </ng-template>
+    </g>
+  </g>
+
+  @if (hintView(); as h) {
+    @if (h.square; as q) {
+      <rect
+        class="board-hint"
+        [attr.x]="q.x + 0.07"
+        [attr.y]="q.y + 0.07"
+        width="0.86"
+        height="0.86"
+        rx="0.15"
+      />
+    }
+    <g boardFinger [at]="h.tap" [along]="null" />
+  }
+
+  @if (noteLabel(); as label) {
+    <g boardLabel class="note" role="status" [label]="label" />
+  }
+</svg>

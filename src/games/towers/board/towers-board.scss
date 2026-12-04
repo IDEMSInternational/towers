@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+/* A square's height: the player's in the accent colour, given ones in bold ink. */
+.height {
+  font-size: 0.62px;
+  font-weight: 600;
+  fill: var(--accent);
+
+  &.given {
+    font-weight: 800;
+    fill: var(--ink);
+  }
+
+  /* "Show mistakes": this height is repeated in its row or column. */
+  &.repeated {
+    fill: var(--danger);
+  }
+}
+
+/* Thinking mode's pencil marks: small, several to a square. */
+.mark {
+  font-size: 0.24px;
+  font-weight: 600;
+  fill: var(--text-muted);
+}
+
+/* The clues around the grid. */
+.clue {
+  font-size: 0.5px;
+  font-weight: 700;
+  fill: var(--text-muted);
+
+  /* "Show mistakes": the heights along this clue's line already break it. */
+  &.broken {
+    fill: var(--danger);
+  }
+}
+
+/* The palette's heights (drawn in a 1 × 1 square). */
+.choice-height {
+  font-size: 0.55px;
+  font-weight: 700;
+  fill: var(--text);
+}
