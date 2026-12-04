@@ -45,6 +45,11 @@ text {
   }
 }
 
+/* The tutorial's outline round a whole column: no fill, so the hinted square inside stands out. */
+.board-hint.line {
+  fill: none;
+}
+
 /* The palette's heights (drawn in a 1 × 1 square). */
 .choice-height {
   font-size: 0.55px;

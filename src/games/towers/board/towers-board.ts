@@ -97,19 +97,25 @@ export class TowersBoard {
     return { squares, clues };
   });
 
-  /** The tutorial's guidance: the square to outline (or the height to point out) and where to tap. */
+  /**
+   * The tutorial's guidance: the square to outline (or the height to point
+   * out), where to tap, and the clue or column the step talks about,
+   * outlined too.
+   */
   protected readonly hintView = computed(() => {
     const hint = this.hint();
     if (!hint) return null;
+    const clue = hint.clue === undefined ? null : cluePosition(hint.clue, this.state().w);
+    const column = hint.column ?? null;
     if (hint.pick !== undefined && hint.pick !== this.height()) {
       const slot = this.palette().slots[hint.pick - 1];
       // The palette is laid out from the clues' corner, one square up and left of the grid's.
       const tap = { x: slot.x + slot.size / 2 - 1, y: slot.y + slot.size / 2 - 1 };
-      return { square: null, pick: hint.pick, tap };
+      return { square: null, pick: hint.pick, tap, clue, column };
     }
     if (!hint.square) return null;
     const tap = { x: hint.square.x + 0.5, y: hint.square.y + 0.5 };
-    return { square: hint.square, pick: null, tap };
+    return { square: hint.square, pick: null, tap, clue, column };
   });
 
   /** A tutorial note about the hinted square, e.g. "Seen: 3". */
