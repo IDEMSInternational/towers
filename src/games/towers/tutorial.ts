@@ -9,6 +9,8 @@ export interface TowersHint {
   square: Point;
   /** The clue the step talks about (an index into the clues), outlined on the board. */
   clue?: number;
+  /** A column the step talks about, outlined on the board. */
+  column?: number;
   note?: string;
   /**
    * A height to pick under the board first, if it isn't picked yet: the
@@ -83,8 +85,8 @@ export const towersTutorial: Tutorial<TowersParams, TowersState, TowersMove, Tow
       done: (state) => RISING.every((r) => heightAt(state, r.square) === r.height),
     },
     {
-      text: 'This column has 2, 4 and 3, so it lacks a 1: tap the empty square.',
-      hint: { square: COLUMN_LACKS, pick: 1 },
+      text: 'This column has 2, 4 and 3, so it lacks a 1: pick 1, then tap the empty square.',
+      hint: { square: COLUMN_LACKS, column: COLUMN_LACKS.x, pick: 1 },
       expect: (move) => sets(move, COLUMN_LACKS, 1),
       done: (state) => heightAt(state, COLUMN_LACKS) === 1,
     },

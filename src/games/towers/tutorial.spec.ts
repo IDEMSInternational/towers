@@ -44,8 +44,8 @@ describe('Towers tutorial', () => {
     expect(set(1, 1, 3)).toBe('step-done');
     expect(run.next()).toBe(true);
 
-    // 3: the first column lacks a 1 (1 is still picked).
-    expect(run.hint).toEqual({ square: { x: 0, y: 2 }, pick: 1 });
+    // 3: the first column (outlined) lacks a 1: pick 1, then tap the square.
+    expect(run.hint).toEqual({ square: { x: 0, y: 2 }, column: 0, pick: 1 });
     expect(set(0, 2, 1)).toBe('step-done');
     expect(run.next()).toBe(true);
 

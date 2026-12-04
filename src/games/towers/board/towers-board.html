@@ -59,6 +59,16 @@
   </g>
 
   @if (hintView(); as h) {
+    @if (h.column !== null) {
+      <rect
+        class="board-hint line"
+        [attr.x]="h.column + 0.04"
+        y="0.04"
+        width="0.92"
+        [attr.height]="s.w - 0.08"
+        rx="0.15"
+      />
+    }
     @if (h.clue; as c) {
       <rect
         class="board-hint"
