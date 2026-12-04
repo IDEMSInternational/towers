@@ -12,6 +12,7 @@ import {
   defaultParams,
   encodeParams,
   presets,
+  slowToGenerate,
   validateParams,
 } from './params';
 import { solvePuzzle } from './solution';
@@ -39,6 +40,7 @@ export const towersGame: PuzzleGame<TowersParams, TowersState, TowersMove> = {
   withDifficulty: (params, difficulty) => ({ ...params, difficulty }),
 
   generate: generateTowers,
+  slowToGenerate,
   validateDescription: (params, description) => validateDescription(params.w, description),
 
   newGame(params, description) {

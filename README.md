@@ -19,7 +19,9 @@ shorter ones behind them.
   clue that can no longer be met.
 - Sizes 4×4 to 7×7, or a custom size up to 9×9, at Easy, Medium and Hard
   (the original's Easy, Hard and Extreme; its Unreasonable, which needs
-  guessing, is left out).
+  guessing, is left out). Above Easy, 8×8 and 9×9 take a few seconds to make,
+  as in the original, so they're custom sizes only, and the board shows a
+  spinner meanwhile.
 - An interactive tutorial on first launch (and from the **?** button).
 - Puzzles are generated on the device; the generator and solver are exact
   ports of the original, so a game ID such as `5de#123456789012345` gives

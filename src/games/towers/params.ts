@@ -40,6 +40,16 @@ export function presets(): Preset<TowersParams>[] {
   }));
 }
 
+/**
+ * Whether a puzzle takes long to make: above Easy, 8×8 takes around a
+ * second and 9×9 several on a PC (the original is just as slow there), so
+ * the app shows a spinner first. That's why they're custom sizes only, not
+ * in the size menu, the Ladder or the daily puzzles.
+ */
+export function slowToGenerate(params: TowersParams): boolean {
+  return params.w >= 8 && params.difficulty > EASY;
+}
+
 export function customFields(params: TowersParams): CustomField[] {
   return [{ key: 'w', label: 'Size', min: MIN_SIDE, max: MAX_SIDE, value: params.w }];
 }
@@ -52,14 +62,14 @@ export function customParams(values: Readonly<Record<string, number>>): TowersPa
  * The daily puzzles' sizes, Monday to Sunday, growing through the week.
  * Each level is the difficulty of the same name (Towers has three, so the
  * levels match them): Easy 4×4 to 6×6, Medium 5×5 to 7×7 and Hard 6×6 to
- * 8×8. Beat the clock uses the same sizes. Changing this changes the daily
+ * 7×7 (8×8 Hard is slow to make, see slowToGenerate). Beat the clock uses the same sizes. Changing this changes the daily
  * puzzles for everyone (see daily.ts in the engine).
  */
 // prettier-ignore
 const DAILY_SIZES = [
   [4, 4, 5, 5, 5, 6, 6],
   [5, 5, 6, 6, 6, 7, 7],
-  [6, 6, 7, 7, 7, 8, 8],
+  [6, 6, 6, 7, 7, 7, 7],
 ];
 
 export const daily: DailySchedule<TowersParams> = {
