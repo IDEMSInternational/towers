@@ -26,9 +26,9 @@ text {
   }
 }
 
-/* Thinking mode's pencil marks: small, several to a square. */
+/* Thinking mode's pencil marks: up to nine to a square, centred. */
 .mark {
-  font-size: 0.24px;
+  font-size: 0.3px;
   font-weight: 600;
   fill: var(--text-muted);
 }
