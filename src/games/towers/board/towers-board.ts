@@ -149,15 +149,17 @@ export class TowersBoard {
 }
 
 /**
- * A square's pencil marks, placed as on a phone keypad: 1 to 3 across the
- * top, then 4 to 6, then 7 to 9 (positions in the square, 0 to 1).
+ * A square's pencil marks, in order, three to a row: each row centred across
+ * the square and the rows centred down it, so a lone mark sits in the middle
+ * (positions in the square, 0 to 1).
  */
 function marksOf(bits: number, w: number): { n: number; x: number; y: number }[] {
-  const marks = [];
-  for (let n = 1; n <= w; n++) {
-    if (bits & (1 << n)) {
-      marks.push({ n, x: 0.2 + ((n - 1) % 3) * 0.3, y: 0.22 + Math.floor((n - 1) / 3) * 0.29 });
-    }
-  }
-  return marks;
+  const numbers: number[] = [];
+  for (let n = 1; n <= w; n++) if (bits & (1 << n)) numbers.push(n);
+  const rows = Math.ceil(numbers.length / 3);
+  return numbers.map((n, i) => {
+    const row = Math.floor(i / 3);
+    const inRow = Math.min(3, numbers.length - row * 3);
+    return { n, x: 0.5 + ((i % 3) - (inRow - 1) / 2) * 0.3, y: 0.5 + (row - (rows - 1) / 2) * 0.3 };
+  });
 }
