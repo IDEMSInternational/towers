@@ -51,7 +51,8 @@ export const towersGame: PuzzleGame<TowersParams, TowersState, TowersMove> = {
       clues,
       givens,
       cells: givens.slice(),
-      marks: new Uint16Array(givens.length),
+      tentative: new Uint8Array(givens.length),
+      possibilities: new Uint16Array(givens.length),
       completed: false,
       cheated: false,
     };

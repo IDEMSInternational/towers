@@ -12,10 +12,12 @@ import {
 import { BoardFinger } from '@studio/container/board-finger';
 import { placeLabel } from '@studio/container/board-label';
 import { BoardLabelView } from '@studio/container/board-label-view';
+import { HYPOTHESIS_AT, possibilityPlaces } from '@studio/container/board-notes';
 import { BoardPalette, paletteLayout } from '@studio/container/board-palette';
 import { BoardPointer } from '@studio/container/board-pointer';
+import { possibilitiesOf } from '@studio/engine/thoughts';
 import { cluePosition } from '../description';
-import { TowersTouch, pickable } from '../input';
+import { TowersMode, TowersTouch, pickable } from '../input';
 import { TowersMove } from '../moves';
 import { TowersState, findMistakes } from '../state';
 import { TowersHint } from '../tutorial';
@@ -36,8 +38,8 @@ export class TowersBoard {
   readonly state = input.required<TowersState>();
   /** Tutorial guidance: highlights a square (or a height to pick) and animates the tap. */
   readonly hint = input<TowersHint | null>(null);
-  /** Thinking mode: taps pencil in small marks. */
-  readonly thinking = input(false);
+  /** What a tap enters: a height, a hypothesis height (Thinking), or a possibility. */
+  readonly mode = input<TowersMode>('height');
   /** Show mistakes: repeated heights, and clues already broken, in red. */
   readonly showMistakes = input(false);
   /** The height a tap gives, picked in the palette under the grid. */
@@ -66,6 +68,9 @@ export class TowersBoard {
     return `-1.1 -1.1 ${w + 0.2} ${w + this.palette().height + 0.2}`;
   });
 
+  /** Where a hypothesis height goes in its square. */
+  protected readonly hypothesisAt = HYPOTHESIS_AT;
+
   protected readonly gridLines = computed(() => {
     const { w } = this.state();
     return Array.from({ length: w - 1 }, (_, k) => k + 1).flatMap((k) => [
@@ -79,14 +84,18 @@ export class TowersBoard {
     const state = this.state();
     const { w } = state;
     const mistakes = this.showMistakes() ? findMistakes(state) : null;
-    const squares = Array.from(state.cells, (height, i) => ({
-      x: i % w,
-      y: Math.floor(i / w),
-      height,
-      given: state.givens[i] > 0,
-      repeated: !!mistakes?.repeated.has(i),
-      marks: height ? [] : marksOf(state.marks[i], w),
-    }));
+    const squares = Array.from(state.cells, (height, i) => {
+      const hypothesis = state.tentative[i] > 0;
+      return {
+        x: i % w,
+        y: Math.floor(i / w),
+        height: hypothesis ? 0 : height,
+        hypothesis: hypothesis ? height : 0,
+        given: state.givens[i] > 0,
+        repeated: !!mistakes?.repeated.has(i),
+        possibilities: possibilityPlaces(possibilitiesOf(state.possibilities[i]), w),
+      };
+    });
     const clues = Array.from(state.clues, (clue, c) => ({ clue, c }))
       .filter(({ clue }) => clue > 0)
       .map(({ clue, c }) => ({
@@ -129,8 +138,7 @@ export class TowersBoard {
   protected onPointerDown(event: PointerEvent): void {
     this.pointer.down(
       event,
-      (at) =>
-        new TowersTouch(this.state(), at, { picked: this.height(), thinking: this.thinking() }),
+      (at) => new TowersTouch(this.state(), at, { picked: this.height(), mode: this.mode() }),
     );
   }
 
@@ -146,20 +154,4 @@ export class TowersBoard {
   protected cancelTouch(): void {
     this.pointer.cancel();
   }
-}
-
-/**
- * A square's pencil marks, in order, three to a row: each row centred across
- * the square and the rows centred down it, so a lone mark sits in the middle
- * (positions in the square, 0 to 1).
- */
-function marksOf(bits: number, w: number): { n: number; x: number; y: number }[] {
-  const numbers: number[] = [];
-  for (let n = 1; n <= w; n++) if (bits & (1 << n)) numbers.push(n);
-  const rows = Math.ceil(numbers.length / 3);
-  return numbers.map((n, i) => {
-    const row = Math.floor(i / 3);
-    const inRow = Math.min(3, numbers.length - row * 3);
-    return { n, x: 0.5 + ((i % 3) - (inRow - 1) / 2) * 0.3, y: 0.5 + (row - (rows - 1) / 2) * 0.3 };
-  });
 }

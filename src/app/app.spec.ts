@@ -23,7 +23,7 @@ describe('App', () => {
         openFreePlay(): void;
         play(): {
           move(m: unknown): void;
-          state(): { w: number; givens: Uint8Array; marks: Uint16Array };
+          state(): { w: number; givens: Uint8Array };
         };
       };
     };
@@ -45,29 +45,49 @@ describe('App', () => {
     );
   });
 
-  it('has a Thinking switch whose pencil marks can be kept or discarded', async () => {
+  it('has Possibilities and Thinking switches, a hypothesis kept or discarded', async () => {
     const { fixture, app, element } = await freePlay();
     const buttons = () =>
-      Array.from(element.querySelectorAll('.thinking button')).map((b) => b.textContent?.trim());
-
-    expect(buttons()).toEqual([]); // Keep and Discard appear only while thinking
-    (element.querySelector('.thinking input[role="switch"]') as HTMLInputElement).click();
-    await fixture.whenStable();
-    expect(buttons()).toEqual(['Keep', 'Discard']);
-
+      Array.from(element.querySelectorAll('puzzle-thinking button')).map((b) =>
+        b.textContent?.trim(),
+      );
+    const texts = (selector: string) =>
+      Array.from(element.querySelectorAll(`towers-board ${selector}`)).map((t) =>
+        t.textContent?.trim(),
+      );
+    const toggle = async (name: string) => {
+      (element.querySelector(`puzzle-switch.${name} input`) as HTMLInputElement).click();
+      await fixture.whenStable();
+    };
     const state = app.screens.play()!.state();
     const free = state.givens.indexOf(0);
     const at = { x: free % state.w, y: Math.floor(free / state.w) };
-    app.screens.play()!.move({ kind: 'mark', at, value: 2 });
-    app.screens.play()!.move({ kind: 'mark', at, value: 3 });
-    await fixture.whenStable();
-    expect(
-      Array.from(element.querySelectorAll('towers-board .mark')).map((m) => m.textContent?.trim()),
-    ).toEqual(['2', '3']);
 
-    (element.querySelectorAll('.thinking button')[1] as HTMLButtonElement).click(); // Discard
+    expect(buttons()).toEqual([]); // Keep and Discard appear only while thinking
+    await toggle('possibilities');
+    app.screens.play()!.move({ kind: 'possibility', at, value: 3 });
+    app.screens.play()!.move({ kind: 'possibility', at, value: 1 });
     await fixture.whenStable();
-    expect(element.querySelector('towers-board .mark')).toBeNull();
+    expect(texts('.board-possibility')).toEqual(['1', '3']);
+
+    await toggle('thinking');
+    expect(buttons()).toEqual(['Keep', 'Discard']);
+    app.screens.play()!.move({ kind: 'set', at, value: 2, tentative: true });
+    await fixture.whenStable();
+    expect(texts('.board-hypothesis')).toEqual(['2']);
+    expect(texts('.board-possibility')).toEqual(['1', '3']); // still there
+
+    (element.querySelectorAll('puzzle-thinking button')[1] as HTMLButtonElement).click(); // Discard
+    await fixture.whenStable();
+    expect(texts('.board-hypothesis')).toEqual([]);
+    expect(texts('.board-possibility')).toEqual(['1', '3']);
+
+    app.screens.play()!.move({ kind: 'set', at, value: 2, tentative: true });
+    await fixture.whenStable();
+    (element.querySelectorAll('puzzle-thinking button')[0] as HTMLButtonElement).click(); // Keep
+    await fixture.whenStable();
+    expect(texts('.board-hypothesis')).toEqual([]);
+    expect(texts('.board-possibility')).toEqual([]); // a height replaces them
   });
 
   it('has a palette of heights under the board, the picked one remembered', async () => {
