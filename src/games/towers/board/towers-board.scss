@@ -26,11 +26,17 @@ text {
   }
 }
 
-/* Thinking mode's pencil marks: up to nine to a square, centred. */
-.mark {
-  font-size: 0.3px;
-  font-weight: 600;
-  fill: var(--text-muted);
+/*
+ * A hypothesis height (Thinking), drawn small below the square's
+ * possibilities (theme.scss); "Show mistakes" marks a repeated one too.
+ */
+.board-possibility,
+.board-hypothesis {
+  dominant-baseline: central; // placed by their centres, unlike the other text here
+}
+
+.board-hypothesis.repeated {
+  fill: var(--danger);
 }
 
 /* The clues around the grid. */

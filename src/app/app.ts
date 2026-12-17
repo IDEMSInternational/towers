@@ -12,10 +12,12 @@ import { PuzzleScreens } from '@studio/container/puzzle-screens';
 import { PuzzleShell } from '@studio/container/puzzle-shell/puzzle-shell';
 import { PuzzleStage } from '@studio/container/puzzle-stage/puzzle-stage';
 import { PuzzleSplash } from '@studio/container/puzzle-splash/puzzle-splash';
-import { PuzzleSwitch } from '@studio/container/puzzle-switch/puzzle-switch';
+import { PuzzleThinking } from '@studio/container/puzzle-thinking/puzzle-thinking';
 import { PuzzleTutorial } from '@studio/container/puzzle-tutorial/puzzle-tutorial';
 import { readStored, writeStored } from '@studio/container/stored-setting';
+import { hasThoughts } from '@studio/engine/thoughts';
 import { TowersBoard } from '../games/towers/board/towers-board';
+import { TowersMode } from '../games/towers/input';
 import { towersGame } from '../games/towers/towers-game';
 import { TUTORIAL_START_HEIGHT, towersTutorial } from '../games/towers/tutorial';
 
@@ -32,12 +34,11 @@ const HEIGHT_KEY = `${towersGame.id}.height`;
     PuzzleShell,
     PuzzleStage,
     PuzzleSplash,
-    PuzzleSwitch,
+    PuzzleThinking,
     PuzzleTutorial,
     TowersBoard,
   ],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
@@ -60,18 +61,15 @@ export class App {
     });
   }
 
-  /** Thinking mode: taps pencil in small marks, several to a square. */
+  /** Thinking: taps try out heights, a hypothesis to keep or discard. */
   protected readonly thinking = signal(false);
-  protected readonly hasThoughts = computed(
-    () =>
-      this.screens
-        .play()
-        ?.state()
-        .marks.some((m) => m > 0) ?? false,
+  /** Possibilities: taps note small numbers, several to a square. */
+  protected readonly possibilities = signal(false);
+  /** What a tap on the board enters. */
+  protected readonly mode = computed<TowersMode>(() =>
+    this.thinking() ? 'thinking' : this.possibilities() ? 'possibilities' : 'height',
   );
-
-  /** Ends the hypothesis: keep single marks as heights, or take every mark out. */
-  protected resolveThoughts(keep: boolean): void {
-    this.screens.play()?.move({ kind: keep ? 'keep-thoughts' : 'discard-thoughts' });
-  }
+  protected readonly hasThoughts = computed(() =>
+    hasThoughts(this.screens.play()?.state().tentative ?? []),
+  );
 }

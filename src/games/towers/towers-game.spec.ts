@@ -35,7 +35,8 @@ function stateOf(...rows: string[]): TowersState {
     clues: CLUES,
     givens: new Uint8Array(16),
     cells,
-    marks: new Uint16Array(16),
+    tentative: new Uint8Array(16),
+    possibilities: new Uint16Array(16),
     completed: false,
     cheated: false,
   };
@@ -153,29 +154,61 @@ describe('Towers moves', () => {
     if (given >= 0) expect(applyMove(start, { kind: 'set', at: at(given), value: 1 })).toBeNull();
   });
 
-  it('pencils marks in and out, and a height replaces them', () => {
-    let state = play(start, { kind: 'mark', at: at(free), value: 2 });
-    state = play(state, { kind: 'mark', at: at(free), value: 4 });
-    expect(state.marks[free]).toBe((1 << 2) | (1 << 4));
-    state = play(state, { kind: 'mark', at: at(free), value: 2 });
-    expect(state.marks[free]).toBe(1 << 4);
+  it('notes possibilities in and out, and a height replaces them', () => {
+    let state = play(start, { kind: 'possibility', at: at(free), value: 2 });
+    state = play(state, { kind: 'possibility', at: at(free), value: 4 });
+    expect(state.possibilities[free]).toBe((1 << 2) | (1 << 4));
+    state = play(state, { kind: 'possibility', at: at(free), value: 2 });
+    expect(state.possibilities[free]).toBe(1 << 4);
     state = play(state, { kind: 'set', at: at(free), value: 1 });
-    expect(state.marks[free]).toBe(0);
-    expect(applyMove(state, { kind: 'mark', at: at(free), value: 2 })).toBeNull();
+    expect(state.possibilities[free]).toBe(0);
+    expect(applyMove(state, { kind: 'possibility', at: at(free), value: 2 })).toBeNull();
   });
 
-  it('keeps single marks as heights, and discards every mark', () => {
+  it('counts a hypothesis height like any other, its possibilities staying', () => {
+    let state = play(start, { kind: 'possibility', at: at(free), value: 2 });
+    state = play(state, { kind: 'set', at: at(free), value: 3, tentative: true });
+    expect([state.cells[free], state.tentative[free]]).toEqual([3, 1]);
+    expect(state.possibilities[free]).toBe(1 << 2);
+    // Possibilities can still change under a hypothesis, but not under a height.
+    state = play(state, { kind: 'possibility', at: at(free), value: 5 });
+    expect(state.possibilities[free]).toBe((1 << 2) | (1 << 5));
+    const settled = play(start, { kind: 'set', at: at(free), value: 3 });
+    expect(applyMove(settled, { kind: 'set', at: at(free), value: 4, tentative: true })).toBeNull();
+    // Taken out again.
+    state = play(state, { kind: 'set', at: at(free), value: 0, tentative: true });
+    expect([state.cells[free], state.tentative[free]]).toEqual([0, 0]);
+  });
+
+  it('keeps a hypothesis as heights, or discards it, leaving possibilities elsewhere', () => {
+    const other = start.givens.findIndex((g, i) => !g && i !== free);
+    let state = play(start, { kind: 'possibility', at: at(free), value: 2 });
+    state = play(state, { kind: 'possibility', at: at(other), value: 1 });
+    state = play(state, { kind: 'set', at: at(free), value: 3, tentative: true });
+
+    const kept = play(state, { kind: 'keep-hypothesis' });
+    expect([kept.cells[free], kept.tentative[free], kept.possibilities[free]]).toEqual([3, 0, 0]);
+    expect(kept.possibilities[other]).toBe(1 << 1);
+    expect(applyMove(kept, { kind: 'keep-hypothesis' })).toBeNull();
+
+    const discarded = play(state, { kind: 'discard-hypothesis' });
+    expect([discarded.cells[free], discarded.tentative[free]]).toEqual([0, 0]);
+    expect(discarded.possibilities[free]).toBe(1 << 2);
+    expect(discarded.possibilities[other]).toBe(1 << 1);
+    expect(applyMove(discarded, { kind: 'discard-hypothesis' })).toBeNull();
+  });
+
+  it("replays a game saved with the first Thinking mode's marks", () => {
     const other = start.givens.findIndex((g, i) => !g && i !== free);
     let state = play(start, { kind: 'mark', at: at(free), value: 2 });
     state = play(state, { kind: 'mark', at: at(other), value: 1 });
     state = play(state, { kind: 'mark', at: at(other), value: 3 });
-    const kept = play(state, { kind: 'keep-thoughts' });
-    expect(kept.cells[free]).toBe(2);
-    expect(kept.marks[other]).toBe((1 << 1) | (1 << 3));
-    expect(applyMove(kept, { kind: 'keep-thoughts' })).toBeNull();
-    const discarded = play(kept, { kind: 'discard-thoughts' });
-    expect(discarded.marks.every((m) => m === 0)).toBe(true);
-    expect(applyMove(discarded, { kind: 'discard-thoughts' })).toBeNull();
+    expect(state.possibilities[other]).toBe((1 << 1) | (1 << 3));
+    const kept = play(state, { kind: 'keep-thoughts' }); // single marks became heights
+    expect([kept.cells[free], kept.tentative[free]]).toEqual([2, 0]);
+    expect(kept.possibilities[other]).toBe((1 << 1) | (1 << 3));
+    const discarded = play(kept, { kind: 'discard-thoughts' }); // every mark went
+    expect(discarded.possibilities.every((bits) => bits === 0)).toBe(true);
   });
 
   it('solves, marking the game as cheated', () => {
@@ -225,11 +258,42 @@ describe('Towers taps', () => {
     expect(tap(state, 0, 4, { picked: 2 })).toBeNull();
   });
 
-  it('pencils marks while thinking, leaving squares with a height alone', () => {
-    const state = stateOf('1...', '....', '....', '....');
-    const thinking = { picked: 3, thinking: true };
-    expect(tap(state, 1, 0, thinking)).toEqual({ kind: 'mark', at: { x: 1, y: 0 }, value: 3 });
-    expect(tap(state, 0, 0, thinking)).toBeNull();
+  it('enters a hypothesis height while thinking, or takes it out again', () => {
+    const state = applyMove(stateOf('1...', '....', '....', '....'), {
+      kind: 'set',
+      at: { x: 2, y: 0 },
+      value: 3,
+      tentative: true,
+    })!;
+    const thinking = { picked: 3, mode: 'thinking' as const };
+    expect(tap(state, 1, 0, thinking)).toEqual({
+      kind: 'set',
+      at: { x: 1, y: 0 },
+      value: 3,
+      tentative: true,
+    });
+    expect(tap(state, 2, 0, thinking)).toEqual({
+      kind: 'set',
+      at: { x: 2, y: 0 },
+      value: 0,
+      tentative: true,
+    });
+    expect(tap(state, 0, 0, thinking)).toBeNull(); // an ordinary height
+    // Without Thinking, a tap makes a hypothesis height an ordinary one.
+    expect(tap(state, 2, 0, { picked: 3 })).toEqual({ kind: 'set', at: { x: 2, y: 0 }, value: 3 });
+  });
+
+  it('notes possibilities, also under a hypothesis, but not under a height', () => {
+    const state = applyMove(stateOf('1...', '....', '....', '....'), {
+      kind: 'set',
+      at: { x: 2, y: 0 },
+      value: 3,
+      tentative: true,
+    })!;
+    const noting = { picked: 4, mode: 'possibilities' as const };
+    expect(tap(state, 1, 0, noting)).toEqual({ kind: 'possibility', at: { x: 1, y: 0 }, value: 4 });
+    expect(tap(state, 2, 0, noting)).toEqual({ kind: 'possibility', at: { x: 2, y: 0 }, value: 4 });
+    expect(tap(state, 0, 0, noting)).toBeNull();
   });
 
   it('acts where the finger lands, wherever it lifts', () => {

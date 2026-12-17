@@ -17,28 +17,23 @@
     <puzzle-shell [controls]="play" (back)="s.goHome()" (help)="s.startTutorial()">
       <towers-board
         [state]="play.state()"
-        [thinking]="thinking()"
+        [mode]="mode()"
         [showMistakes]="play.showMistakes()"
         [(height)]="height"
         (move)="play.move($event)"
       />
 
-      <div puzzleTools class="thinking">
-        <puzzle-switch
-          [(checked)]="thinking"
-          description="Taps pencil in small marks, to try out an idea"
-        >
-          Thinking
-        </puzzle-switch>
-        @if (thinking() || hasThoughts()) {
-          <button type="button" (click)="resolveThoughts(true)" [disabled]="!hasThoughts()">
-            Keep
-          </button>
-          <button type="button" (click)="resolveThoughts(false)" [disabled]="!hasThoughts()">
-            Discard
-          </button>
-        }
-      </div>
+      <puzzle-thinking
+        puzzleTools
+        [(thinking)]="thinking"
+        [(possibilities)]="possibilities"
+        [offerPossibilities]="true"
+        [hasThoughts]="hasThoughts()"
+        thinkingDescription="Taps try out a height, to keep or discard"
+        possibilitiesDescription="Taps note the heights a square could still have"
+        (keep)="play.move({ kind: 'keep-hypothesis' })"
+        (discard)="play.move({ kind: 'discard-hypothesis' })"
+      />
     </puzzle-shell>
   } @else {
     <puzzle-home [controls]="s" />

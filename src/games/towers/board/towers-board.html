@@ -31,8 +31,18 @@
         {{ q.height }}
       </text>
     }
-    @for (m of q.marks; track m.n) {
-      <text class="mark" [attr.x]="q.x + m.x" [attr.y]="q.y + m.y">{{ m.n }}</text>
+    @for (p of q.possibilities; track p.n) {
+      <text class="board-possibility" [attr.x]="q.x + p.x" [attr.y]="q.y + p.y">{{ p.n }}</text>
+    }
+    @if (q.hypothesis) {
+      <text
+        class="board-hypothesis"
+        [class.repeated]="q.repeated"
+        [attr.x]="q.x + hypothesisAt.x"
+        [attr.y]="q.y + hypothesisAt.y"
+      >
+        {{ q.hypothesis }}
+      </text>
     }
   }
 

@@ -7,13 +7,23 @@ export interface TowersState extends Size {
   readonly clues: Int32Array;
   /** The puzzle's given heights, indexed y * w + x, 0 for none. */
   readonly givens: Uint8Array;
-  /** Every square's height as it stands (0 for empty): the givens plus the player's. */
+  /**
+   * Every square's height as it stands (0 for empty): the givens plus the
+   * player's, hypothesis heights included.
+   */
   readonly cells: Uint8Array;
   /**
-   * Thinking-mode marks: for each square, bit n set when the player has
-   * pencilled in height n (several per square). Only in empty squares.
+   * 1 for each height entered while thinking: part of a hypothesis the
+   * player may keep or discard (engine/thoughts.ts). It counts like any
+   * other height, for the rules, mistakes and solving.
    */
-  readonly marks: Uint16Array;
+  readonly tentative: Uint8Array;
+  /**
+   * The possibilities noted in each square: bit n set for height n,
+   * several per square. Only in squares without a height, or with a
+   * hypothesis one.
+   */
+  readonly possibilities: Uint16Array;
   readonly completed: boolean;
   /** True once the player has used "Solve". */
   readonly cheated: boolean;
