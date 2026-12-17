@@ -46,6 +46,17 @@
     }
   }
 
+  @if (selectedSquare(); as q) {
+    <rect
+      class="board-selected"
+      [attr.x]="q.x + 0.06"
+      [attr.y]="q.y + 0.06"
+      width="0.88"
+      height="0.88"
+      rx="0.12"
+    />
+  }
+
   <!-- The clues, one square outside the grid: how many towers are seen from there. -->
   @for (c of v.clues; track $index) {
     <text class="clue" [class.broken]="c.broken" [attr.x]="c.x + 0.5" [attr.y]="c.y + 0.54">
@@ -60,6 +71,8 @@
       [board]="framed()"
       [choices]="pickable()"
       [(picked)]="height"
+      [marked]="marked()"
+      (choose)="enter($event)"
       [hint]="hintView()?.pick ?? null"
     >
       <ng-template let-choice>

@@ -1,29 +1,23 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  signal,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { PuzzleHome } from '@studio/container/puzzle-home/puzzle-home';
 import { PuzzleNotice } from '@studio/container/puzzle-notice/puzzle-notice';
 import { PuzzleScreens } from '@studio/container/puzzle-screens';
 import { PuzzleShell } from '@studio/container/puzzle-shell/puzzle-shell';
 import { PuzzleStage } from '@studio/container/puzzle-stage/puzzle-stage';
 import { PuzzleSplash } from '@studio/container/puzzle-splash/puzzle-splash';
+import { PuzzleSwitch } from '@studio/container/puzzle-switch/puzzle-switch';
 import { PuzzleThinking } from '@studio/container/puzzle-thinking/puzzle-thinking';
 import { PuzzleTutorial } from '@studio/container/puzzle-tutorial/puzzle-tutorial';
-import { readStored, writeStored } from '@studio/container/stored-setting';
+import { readStored, storedSetting, writeStored } from '@studio/container/stored-setting';
 import { hasThoughts } from '@studio/engine/thoughts';
 import { TowersBoard } from '../games/towers/board/towers-board';
 import { TowersMode } from '../games/towers/input';
 import { towersGame } from '../games/towers/towers-game';
-import { TUTORIAL_START_HEIGHT, towersTutorial } from '../games/towers/tutorial';
+import { towersTutorial } from '../games/towers/tutorial';
 
 import { version } from '../../package.json';
 
-/** Where the picked height is kept. */
+/** Where the height picked number first is kept. */
 const HEIGHT_KEY = `${towersGame.id}.height`;
 
 @Component({
@@ -34,6 +28,7 @@ const HEIGHT_KEY = `${towersGame.id}.height`;
     PuzzleShell,
     PuzzleStage,
     PuzzleSplash,
+    PuzzleSwitch,
     PuzzleThinking,
     PuzzleTutorial,
     TowersBoard,
@@ -47,18 +42,19 @@ export class App {
   protected readonly screens = new PuzzleScreens(towersGame, towersTutorial, version);
 
   /**
-   * The height a tap gives, picked under the board; remembered on the
-   * device (the board brings it down to the grid's size if it's larger).
+   * Number first: pick a height under the board, then tap squares, instead
+   * of a square, then its height. Remembered on the device.
+   */
+  protected readonly numberFirst = storedSetting(`${towersGame.id}.numberFirst`);
+  /**
+   * Number first: the height a tap gives, picked under the board;
+   * remembered on the device (the board brings it down to the grid's size
+   * if it's larger).
    */
   protected readonly height = signal(Number(readStored(HEIGHT_KEY)) || 1);
-  /** The tutorial's picked height, the same at the start of every tutorial. */
-  protected readonly tutorialHeight = signal(TUTORIAL_START_HEIGHT);
 
   constructor() {
     effect(() => writeStored(HEIGHT_KEY, String(this.height())));
-    effect(() => {
-      if (this.screens.tutorial()) untracked(() => this.tutorialHeight.set(TUTORIAL_START_HEIGHT));
-    });
   }
 
   /** Thinking: taps try out heights, a hypothesis to keep or discard. */

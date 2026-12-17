@@ -4,7 +4,10 @@ import { TowersMove } from './moves';
 import { EASY, TowersParams } from './params';
 import { TowersState } from './state';
 
-/** Guidance on the board: a square to tap, the clue the step is about, and an optional note. */
+/**
+ * Guidance on the board: a square to tap and the height to enter in it,
+ * the clue the step is about, and an optional note.
+ */
 export interface TowersHint {
   square: Point;
   /** The clue the step talks about (an index into the clues), outlined on the board. */
@@ -13,14 +16,11 @@ export interface TowersHint {
   column?: number;
   note?: string;
   /**
-   * A height to pick under the board first, if it isn't picked yet: the
-   * board then points at it in the palette, and at the square once it is.
+   * The height to enter: the board points at the square, then, once it
+   * is chosen, at this height in the palette under the board.
    */
   pick?: number;
 }
-
-/** The height picked when the tutorial starts. */
-export const TUTORIAL_START_HEIGHT = 4;
 
 /**
  * The tutorial puzzle, 4×4 (· empty), with every clue. After the guided
@@ -68,15 +68,15 @@ export const towersTutorial: Tutorial<TowersParams, TowersState, TowersMove, Tow
       text:
         'Fill every row and column with the heights 1 to 4, once each. A clue counts the ' +
         'towers you can see from it: taller towers hide shorter ones. This clue sees just ' +
-        'one, so the 4 is next to it: tap the square.',
-      hint: { square: BESIDE_ONE, clue: CLUE_ONE },
+        'one, so the 4 is next to it: tap the square, then 4.',
+      hint: { square: BESIDE_ONE, clue: CLUE_ONE, pick: 4 },
       expect: (move) => sets(move, BESIDE_ONE, 4),
       done: (state) => heightAt(state, BESIDE_ONE) === 4,
     },
     {
       text:
-        'This clue sees all 4 towers, so they rise 1, 2, 3, 4 from it. Pick 1 and tap the ' +
-        'square next to the clue, then pick 3 for the square that’s left.',
+        'This clue sees all 4 towers, so they rise 1, 2, 3, 4 from it. Tap the square next ' +
+        'to the clue, then 1; then the square that’s left, then 3.',
       hint: (state) => {
         const next = RISING.find((r) => heightAt(state, r.square) !== r.height);
         return next && { square: next.square, clue: CLUE_FOUR, pick: next.height };
@@ -85,7 +85,7 @@ export const towersTutorial: Tutorial<TowersParams, TowersState, TowersMove, Tow
       done: (state) => RISING.every((r) => heightAt(state, r.square) === r.height),
     },
     {
-      text: 'This column has 2, 4 and 3, so it lacks a 1: pick 1, then tap the empty square.',
+      text: 'This column has 2, 4 and 3, so it lacks a 1: tap the empty square, then 1.',
       hint: { square: COLUMN_LACKS, column: COLUMN_LACKS.x, pick: 1 },
       expect: (move) => sets(move, COLUMN_LACKS, 1),
       done: (state) => heightAt(state, COLUMN_LACKS) === 1,

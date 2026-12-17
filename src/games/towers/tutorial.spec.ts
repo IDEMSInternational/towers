@@ -29,14 +29,14 @@ describe('Towers tutorial', () => {
     const set = (x: number, y: number, value: number) =>
       run.move({ kind: 'set', at: { x, y }, value });
 
-    // 1: 4 is picked; the square next to the clue of 1 gets it. Other moves are ignored.
-    expect(run.hint).toEqual({ square: { x: 0, y: 1 }, clue: 9 });
+    // 1: the square next to the clue of 1, then 4. Other moves are ignored.
+    expect(run.hint).toEqual({ square: { x: 0, y: 1 }, clue: 9, pick: 4 });
     expect(set(0, 1, 3)).toBe('refused');
     expect(set(1, 0, 4)).toBe('refused');
     expect(set(0, 1, 4)).toBe('step-done');
     expect(run.next()).toBe(true);
 
-    // 2: the clue of 4: pick 1 (the board points at it) and tap next to the clue, then the 3.
+    // 2: the clue of 4: the square next to it, then 1; then the square left, then 3.
     expect(run.hint).toEqual({ square: { x: 3, y: 1 }, clue: 13, pick: 1 });
     expect(set(1, 1, 1)).toBe('refused');
     expect(set(3, 1, 1)).toBe('applied');
@@ -44,7 +44,7 @@ describe('Towers tutorial', () => {
     expect(set(1, 1, 3)).toBe('step-done');
     expect(run.next()).toBe(true);
 
-    // 3: the first column (outlined) lacks a 1: pick 1, then tap the square.
+    // 3: the first column (outlined) lacks a 1: the square, then 1.
     expect(run.hint).toEqual({ square: { x: 0, y: 2 }, column: 0, pick: 1 });
     expect(set(0, 2, 1)).toBe('step-done');
     expect(run.next()).toBe(true);

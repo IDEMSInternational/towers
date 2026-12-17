@@ -6,18 +6,14 @@
   @let s = screens;
   @if (s.tutorial(); as t) {
     <puzzle-tutorial [controls]="t" (skip)="s.endTutorial()">
-      <towers-board
-        [state]="t.state()"
-        [hint]="t.hint()"
-        [(height)]="tutorialHeight"
-        (move)="t.move($event)"
-      />
+      <towers-board [state]="t.state()" [hint]="t.hint()" (move)="t.move($event)" />
     </puzzle-tutorial>
   } @else if (s.play(); as play) {
     <puzzle-shell [controls]="play" (back)="s.goHome()" (help)="s.startTutorial()">
       <towers-board
         [state]="play.state()"
         [mode]="mode()"
+        [numberFirst]="numberFirst()"
         [showMistakes]="play.showMistakes()"
         [(height)]="height"
         (move)="play.move($event)"
@@ -34,6 +30,14 @@
         (keep)="play.move({ kind: 'keep-hypothesis' })"
         (discard)="play.move({ kind: 'discard-hypothesis' })"
       />
+      <puzzle-switch
+        puzzleTools
+        class="number-first"
+        [(checked)]="numberFirst"
+        description="Pick a height, then tap squares"
+      >
+        Number first
+      </puzzle-switch>
     </puzzle-shell>
   } @else {
     <puzzle-home [controls]="s" />
