@@ -90,15 +90,28 @@ describe('App', () => {
     expect(texts('.board-possibility')).toEqual([]); // a height replaces them
   });
 
-  it('has a palette of heights under the board, the picked one remembered', async () => {
-    const { fixture, app, element } = await freePlay();
+  it('has a palette of heights under the board, for the square chosen first', async () => {
+    const { app, element } = await freePlay();
     const w = app.screens.play()!.state().w;
     const choices = () =>
       Array.from(element.querySelectorAll('towers-board .board-palette .choice'));
-
     expect(choices().map((c) => c.getAttribute('aria-label'))).toEqual(
       Array.from({ length: w }, (_, i) => `Height ${i + 1}`),
     );
+    expect(choices().map((c) => c.getAttribute('role'))).toEqual(Array(w).fill('button'));
+    // The switches under the board, in order (Show mistakes is the shared one).
+    expect(
+      Array.from(element.querySelectorAll('puzzle-switch'), (s) => s.textContent?.trim()),
+    ).toEqual(['Possibilities', 'Thinking', 'Number first', 'Show mistakes']);
+  });
+
+  it('plays number first when the switch is on, the switch and picked height remembered', async () => {
+    const { fixture, element } = await freePlay();
+    const choices = () =>
+      Array.from(element.querySelectorAll('towers-board .board-palette .choice'));
+    (element.querySelector('puzzle-switch.number-first input') as HTMLInputElement).click();
+    await fixture.whenStable();
+    expect(localStorage.getItem('towers.numberFirst')).toBe('1');
     expect(choices()[0].getAttribute('aria-checked')).toBe('true');
 
     choices()[2].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
